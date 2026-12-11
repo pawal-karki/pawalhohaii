@@ -9,6 +9,11 @@ export async function getDb() {
     'CREATE TABLE IF NOT EXISTS accounts (email TEXT PRIMARY KEY, name TEXT NOT NULL, salt TEXT NOT NULL, hash TEXT NOT NULL, created INTEGER NOT NULL)',
     'CREATE TABLE IF NOT EXISTS account_progress (email TEXT PRIMARY KEY REFERENCES accounts(email), data TEXT NOT NULL, updated INTEGER NOT NULL)',
     'CREATE TABLE IF NOT EXISTS resets (token_hash TEXT PRIMARY KEY, email TEXT NOT NULL, exp INTEGER NOT NULL, created INTEGER NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS logins (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, kind TEXT NOT NULL, ok INTEGER NOT NULL, ip TEXT, country TEXT, city TEXT, ua TEXT, t INTEGER NOT NULL)',
+    'CREATE INDEX IF NOT EXISTS logins_email ON logins(email, t)',
+    'CREATE TABLE IF NOT EXISTS account_flags (email TEXT PRIMARY KEY, disabled INTEGER NOT NULL DEFAULT 0)',
+    'CREATE TABLE IF NOT EXISTS admin_cfg (k TEXT PRIMARY KEY, v TEXT NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS admin_fail (ip TEXT NOT NULL, t INTEGER NOT NULL)',
   ], 'write');
   await ready;
   return db;
@@ -22,7 +27,7 @@ export const hashPassword = (pw, salt = randomBytes(16).toString('hex')) => ({ s
 export const checkPassword = (pw, salt, hash) => timingSafeEqual(Buffer.from(hashPassword(pw, salt).hash, 'hex'), Buffer.from(hash, 'hex'));
 
 const secret = () => { if (!process.env.SESSION_SECRET) throw new Error('SESSION_SECRET not set'); return process.env.SESSION_SECRET; };
-const sign = s => createHmac('sha256', secret()).update(s).digest('base64url');
+export const sign = s => createHmac('sha256', secret()).update(s).digest('base64url');
 const DAY = 864e5;
 export function makeToken(email) {
   const body = Buffer.from(JSON.stringify({ email, exp: Date.now() + 30 * DAY })).toString('base64url');
@@ -45,4 +50,16 @@ export async function sendMail({ to, subject, html, text }) {
     body: JSON.stringify({ from: process.env.MAIL_FROM || 'Likhit NP <onboarding@resend.dev>', to, subject, html, text }),
   });
   if (!r.ok) throw new Error(`mail ${r.status}`);
+}
+
+export const isDisabled = async (db, email) => !!(await db.execute({ sql: 'SELECT 1 FROM account_flags WHERE email = ? AND disabled = 1', args: [email] })).rows.length;
+
+// Records who logged in from where (Vercel adds the geo headers). Shown only in the admin panel.
+export const clientIp = req => String(req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || '').split(',')[0].trim() || 'unknown';
+export async function logLogin(db, req, email, kind, ok) {
+  const h = k => { try { return decodeURIComponent(req.headers[k] || '') || null; } catch { return null; } };
+  await db.execute({
+    sql: 'INSERT INTO logins (email, kind, ok, ip, country, city, ua, t) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+    args: [email, kind, ok ? 1 : 0, clientIp(req), h('x-vercel-ip-country'), h('x-vercel-ip-city'), String(req.headers['user-agent'] || '').slice(0, 200), Date.now()],
+  }).catch(() => {}); // logging must never break a login
 }

@@ -305,12 +305,12 @@ ne:{welcome:"स्वागत छ",t_signup:"नयाँ खाता बन�
  s_login:"आफ्नो प्रगति जुनसुकै डिभाइसमा सुरक्षित राख्नुहोस्",s_forgot:"इमेल लेख्नुहोस्, हामी रिसेट लिङ्क पठाउँछौँ",s_reset:"कम्तीमा ६ अक्षरको नयाँ पासवर्ड राख्नुहोस्",
  tab_login:"लगइन",tab_signup:"नयाँ खाता",name:"नाम",ph_name:"तपाईंको नाम",email:"इमेल",pass:"पासवर्ड",newpass:"नयाँ पासवर्ड",ph_pass:"कम्तीमा ६ अक्षर",forgot:"पासवर्ड बिर्सनुभयो?",
  b_login:"लगइन गर्नुहोस्",b_signup:"खाता बनाउनुहोस्",b_forgot:"रिसेट लिङ्क पठाउनुहोस्",b_reset:"पासवर्ड बदल्नुहोस्",wait:"पर्खनुहोस्…",back:"लगइनमा फर्कनुहोस्",
- foot:"पासवर्ड सुरक्षित (hash) रूपमा राखिन्छ। लगइन नगरी पनि अभ्यास गर्न सकिन्छ।",show:"पासवर्ड देखाउनुहोस्",hide:"पासवर्ड लुकाउनुहोस्",close:"बन्द गर्नुहोस्",
+ foot:"पासवर्ड सुरक्षित (hash) रूपमा राखिन्छ। सुरक्षाका लागि लगइन गर्दा IP ठेगाना रेकर्ड हुन्छ। लगइन नगरी पनि अभ्यास गर्न सकिन्छ।",show:"पासवर्ड देखाउनुहोस्",hide:"पासवर्ड लुकाउनुहोस्",close:"बन्द गर्नुहोस्",
  sent:"यदि यो इमेलको खाता छ भने रिसेट लिङ्क पठाइएको छ। इनबक्स (स्प्याम पनि) जाँच्नुहोस्।",
  e_name:"आफ्नो नाम लेख्नुहोस्।",e_email:"मान्य इमेल लेख्नुहोस्।",e_pass:"पासवर्ड कम्तीमा ६ अक्षरको हुनुपर्छ।",e_wrong:"पासवर्ड मिलेन। फेरि प्रयास गर्नुहोस्।",
  e_nouser:"यो इमेलको खाता भेटिएन। “नयाँ खाता” छान्नुहोस्।",e_taken:"यो इमेल पहिले नै दर्ता भइसकेको छ। लगइन गर्नुहोस्।",
  e_expired:"रिसेट लिङ्कको म्याद सकिएको वा प्रयोग भइसकेको छ। नयाँ लिङ्क मगाउनुहोस्।",e_mail:"इमेल पठाउने सेवा अहिले सेट गरिएको छैन। केही समयपछि प्रयास गर्नुहोस्।",
- e_net:"सर्भरसँग जडान हुन सकेन। इन्टरनेट जाँचेर फेरि प्रयास गर्नुहोस्।",e_gen:"केही मिलेन। फेरि प्रयास गर्नुहोस्।",
+ e_disabled:"यो खाता बन्द गरिएको छ। सम्पर्क गर्नुहोस्।",e_net:"सर्भरसँग जडान हुन सकेन। इन्टरनेट जाँचेर फेरि प्रयास गर्नुहोस्।",e_gen:"केही मिलेन। फेरि प्रयास गर्नुहोस्।",
  login_aria:"लगइन / प्रोफाइल",me_aria:n=>`प्रोफाइल: ${n}`,
  g_h:"आफ्नो प्रगति सुरक्षित राख्नुहोस्",g_p:"लगइन गरेपछि गरेका प्रश्न, गलत उत्तर र परीक्षाको इतिहास जुनसुकै फोन वा कम्प्युटरमा हेर्न सकिन्छ।",g_btn:"लगइन वा खाता बनाउनुहोस्",
  st1:n=>`${n} मध्ये गरिएका प्रश्न`,st2:"सही उत्तरको दर",st3:"नमुना परीक्षा",st4:"उत्कृष्ट नतिजा",
@@ -332,12 +332,12 @@ en:{welcome:"Welcome back",t_signup:"Create your account",t_forgot:"Reset passwo
  s_login:"Keep your progress safe on any device",s_forgot:"Enter your email and we'll send you a reset link",s_reset:"Choose a new password (at least 6 characters)",
  tab_login:"Log in",tab_signup:"Sign up",name:"Name",ph_name:"Your name",email:"Email",pass:"Password",newpass:"New password",ph_pass:"At least 6 characters",forgot:"Forgot password?",
  b_login:"Log in",b_signup:"Create account",b_forgot:"Send reset link",b_reset:"Update password",wait:"Please wait…",back:"Back to log in",
- foot:"Passwords are stored hashed. You can also practise without an account.",show:"Show password",hide:"Hide password",close:"Close",
+ foot:"Passwords are stored hashed. For security, your IP address is recorded when you log in. You can also practise without an account.",show:"Show password",hide:"Hide password",close:"Close",
  sent:"If an account exists for this email, we've sent a reset link. Check your inbox (and spam).",
  e_name:"Enter your name.",e_email:"Enter a valid email address.",e_pass:"Password must be at least 6 characters.",e_wrong:"Wrong password. Try again.",
  e_nouser:"No account for this email. Choose “Sign up”.",e_taken:"This email is already registered. Log in instead.",
  e_expired:"This reset link has expired or was already used. Request a new one.",e_mail:"Password-reset email isn't set up yet. Please try again later.",
- e_net:"Couldn't reach the server. Check your connection and try again.",e_gen:"Something went wrong. Please try again.",
+ e_disabled:"This account has been disabled. Please contact the site owner.",e_net:"Couldn't reach the server. Check your connection and try again.",e_gen:"Something went wrong. Please try again.",
  login_aria:"Log in / profile",me_aria:n=>`Profile: ${n}`,
  g_h:"Keep your progress safe",g_p:"Log in to see the questions you've done, your mistakes and your exam history on any phone or computer.",g_btn:"Log in or sign up",
  st1:n=>`Questions done (of ${n})`,st2:"Accuracy",st3:"Mock exams",st4:"Best score",
@@ -377,7 +377,7 @@ const api=(path,opt={})=>fetch("/api/"+path,{...opt,headers:{"content-type":"app
 function save(){
   localStorage.setItem(dkey(),JSON.stringify(st));
   if(!token) return;
-  clearTimeout(syncT); syncT=setTimeout(()=>api("progress",{method:"PUT",body:JSON.stringify({data:st})}).then(r=>{if(r.status==401)signOut()}).catch(()=>{}),800); // retried on next save
+  clearTimeout(syncT); syncT=setTimeout(()=>api("progress",{method:"PUT",body:JSON.stringify({data:st})}).then(r=>{if(r.status==401||r.status==403)signOut()}).catch(()=>{}),800); // retried on next save
 }
 function switchUser(u,e,tok,data){user=u;email=e||"";token=tok||"";
   if(u){localStorage.setItem("dl-user",u);localStorage.setItem("dl-email",email);localStorage.setItem("dl-token",token)}else for(const k of["dl-user","dl-email","dl-token"])localStorage.removeItem(k)
@@ -543,7 +543,7 @@ document.addEventListener("change",e=>{
 });
 let signT;document.addEventListener("input",e=>{if(e.target.id!="sq")return;clearTimeout(signT);signT=setTimeout(()=>{sterm=e.target.value.trim();$("#sgrid").innerHTML=signCards()},150)});
 let searchT;document.addEventListener("input",e=>{if(e.target.id!="q")return;clearTimeout(searchT);searchT=setTimeout(()=>{term=e.target.value.trim();page=0;render();const i=$("#q");i.focus();i.setSelectionRange(i.value.length,i.value.length)},200)});
-const MAIL=false; // ponytail: flip to true once a sending domain is verified in Resend and RESEND_API_KEY + MAIL_FROM are set (see api/reset.js)
+const MAIL=true; // reset emails are sent through Resend (pawal.com.np verified; RESEND_API_KEY, MAIL_FROM, SITE_URL set in Vercel)
 let auth="login", authMsg="", authErr="", resetToken="";
 const TITLES={login:["welcome","s_login"],signup:["t_signup","s_login"],forgot:["t_forgot","s_forgot"],reset:["t_reset","s_reset"]};
 const SUBMIT={login:"b_login",signup:"b_signup",forgot:"b_forgot",reset:"b_reset"};
@@ -576,7 +576,7 @@ function applyUi(){
   me();themeBtn();
 }
 function setUi(l){ui=l;localStorage.setItem("dl-ui",l);applyUi();if($("#login").open)drawLogin(true);render()}
-const ERR={401:"e_wrong",404:"e_nouser",409:"e_taken"};
+const ERR={401:"e_wrong",403:"e_disabled",404:"e_nouser",409:"e_taken"};
 $("#lform").addEventListener("submit",async e=>{
   if(e.submitter?.value!="ok") return;
   e.preventDefault();
@@ -599,7 +599,7 @@ $("#lform").addEventListener("submit",async e=>{
 matchMedia("(max-width:760px)").addEventListener("change",render);
 document.querySelectorAll(".tabs [data-ic]").forEach(e=>e.insertAdjacentHTML("afterbegin",ic(e.dataset.ic)));
 if(MAIL&&location.hash.startsWith("#reset=")){resetToken=location.hash.slice(7);history.replaceState(null,"",location.pathname);openLogin("reset")} // link from the reset email
-if(token) api("progress").then(r=>r.status==401?signOut():r.json().then(j=>{if(j.data){st=fresh(j.data);localStorage.setItem(dkey(),JSON.stringify(st));SETS=makeSets(st.seed);render()}})).catch(()=>{});
+if(token) api("progress").then(r=>r.status==401||r.status==403?signOut():r.json().then(j=>{if(j.data){st=fresh(j.data);localStorage.setItem(dkey(),JSON.stringify(st));SETS=makeSets(st.seed);render()}})).catch(()=>{});
 function themeBtn(){const dark=document.documentElement.dataset.theme=="dark",b=$("#theme");b.setAttribute("aria-pressed",dark);b.setAttribute("aria-label",dark?t("light_to"):t("dark_to"));document.querySelector("meta[name=theme-color]").content=dark?"#141a22":"#ffffff"}
 // Circular reveal from the button via View Transitions; falls back to a short colour cross-fade.
 function toggleTheme(b){

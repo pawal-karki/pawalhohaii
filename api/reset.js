@@ -2,7 +2,7 @@
 //   POST {email}               -> emails a one-hour reset link (always answers ok, so it can't be used to probe which emails exist)
 //   POST {token, password}     -> sets the new password and returns a login session
 import { randomBytes } from 'node:crypto';
-import { getDb, hashPassword, makeToken, normEmail, EMAIL_RE, sha256, sendMail, mailReady } from './_db.js';
+import { getDb, hashPassword, makeToken, normEmail, EMAIL_RE, sha256, sendMail, mailReady, isDisabled, logLogin } from './_db.js';
 
 const SITE = process.env.SITE_URL || 'https://likhitnp.vercel.app';
 const HOUR = 36e5;
@@ -17,6 +17,7 @@ export default async function handler(req, res) {
     const th = sha256(String(req.body.token));
     const { rows: [r] } = await db.execute({ sql: 'SELECT email, exp FROM resets WHERE token_hash = ?', args: [th] });
     if (!r || r.exp < Date.now()) return res.status(400).json({ error: 'expired' });
+    if (await isDisabled(db, r.email)) return res.status(403).json({ error: 'disabled' });
     const { salt, hash } = hashPassword(password);
     await db.batch([
       { sql: 'UPDATE accounts SET salt = ?, hash = ? WHERE email = ?', args: [salt, hash, r.email] },
@@ -24,6 +25,7 @@ export default async function handler(req, res) {
     ], 'write');
     const { rows: [u] } = await db.execute({ sql: 'SELECT name FROM accounts WHERE email = ?', args: [r.email] });
     const { rows: [p] } = await db.execute({ sql: 'SELECT data FROM account_progress WHERE email = ?', args: [r.email] });
+    await logLogin(db, req, r.email, 'reset', true);
     return res.json({ token: makeToken(r.email), name: u.name, email: r.email, data: p ? JSON.parse(p.data) : null });
   }
 

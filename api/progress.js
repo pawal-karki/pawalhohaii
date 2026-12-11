@@ -1,11 +1,12 @@
 // GET -> the signed-in user's saved progress; PUT {data} -> replace it. Requires "Authorization: Bearer <token>".
-import { getDb, readToken } from './_db.js';
+import { getDb, readToken, isDisabled } from './_db.js';
 
 const MAX = 256 * 1024;
 export default async function handler(req, res) {
   const email = readToken(req);
   if (!email) return res.status(401).json({ error: 'auth' });
   const db = await getDb();
+  if (await isDisabled(db, email)) return res.status(403).json({ error: 'disabled' });
   if (req.method === 'GET') {
     const { rows: [p] } = await db.execute({ sql: 'SELECT data FROM account_progress WHERE email = ?', args: [email] });
     return res.json({ data: p ? JSON.parse(p.data) : null });
