@@ -1,3 +1,11 @@
 {
-  "regions": ["bom1"]
+  "regions": ["bom1"],
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "likhitnp.vercel.app" }],
+      "destination": "https://exam.pawal.com.np/$1",
+      "permanent": false
+    }
+  ]
 }
