@@ -42,12 +42,12 @@ export default async function handler(req, res) {
         { sql: 'INSERT INTO resets (token_hash, email, exp, created) VALUES (?, ?, ?, ?)', args: [sha256(token), email, Date.now() + HOUR, Date.now()] },
       ], 'write');
       const link = `${SITE}/#reset=${token}`;
-      await sendMail({
+      try { await sendMail({
         to: email,
         subject: 'पासवर्ड रिसेट / Reset your password — Likhit NP',
         text: `नमस्ते ${u.name},\nपासवर्ड बदल्न यो लिङ्क खोल्नुहोस् (१ घण्टासम्म मान्य):\n${link}\n\nHi ${u.name},\nOpen this link to set a new password (valid for 1 hour):\n${link}\n\nIf you didn't ask for this, ignore this email.`,
         html: `<p>नमस्ते ${u.name.replace(/[<>&]/g, '')},</p><p>पासवर्ड बदल्न तलको बटन थिच्नुहोस् (१ घण्टासम्म मान्य)।<br>Open the link below to set a new password (valid for 1 hour).</p><p><a href="${link}" style="background:#0b2a5b;color:#fff;padding:12px 20px;text-decoration:none;display:inline-block">पासवर्ड रिसेट गर्नुहोस् / Reset password</a></p><p style="color:#666;font-size:13px">If you didn't ask for this, ignore this email.</p>`,
-      });
+      }); } catch (e) { console.error('reset mail failed:', e.message); return res.status(502).json({ error: 'mail' }); }
     }
   }
   res.json({ ok: true });

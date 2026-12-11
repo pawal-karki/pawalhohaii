@@ -4,118 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light dark">
 <title>Admin · Likhit NP</title>
-<style>
-:root{--ink:#101828;--muted:#5b6475;--bg:#f2f4f7;--card:#fff;--line:#e3e7ee;--navy:#0b2a5b;--bad:#b42318;--ok:#067647}
-*{box-sizing:border-box}
-body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--navy);color:#fff;padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-header b{font-size:17px;margin-right:auto}
-header button{color:#fff;background:none;border:0;padding:6px 10px;border-radius:4px;cursor:pointer;font:inherit}
-header button[aria-pressed=true]{background:rgba(255,255,255,.18)}
-main{max-width:1100px;margin:20px auto;padding:0 16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
-.stats .card{margin:0}.stats b{display:block;font-size:26px}.stats span{color:var(--muted);font-size:13px}
-input,button.b{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:#fff}
-input{width:100%}
-button.b{cursor:pointer;background:var(--navy);color:#fff;border-color:var(--navy)}
-button.b.plain{background:#fff;color:var(--ink);border-color:var(--line)}button.b.red{background:#fff;color:var(--bad);border-color:#f0b8b3}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.row>input{flex:1;min-width:160px}
-.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:600}
-tr.u{cursor:pointer}tr.u:hover{background:#f7f8fb}
-.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:#fee4e2;color:var(--bad)}.ok{color:var(--ok)}.bad{color:var(--bad)}
-.err{color:var(--bad);min-height:1.4em;margin:8px 0 0}.muted{color:var(--muted)}
-dialog{border:0;border-radius:10px;padding:20px;width:min(640px,94vw);max-height:90vh}dialog::backdrop{background:rgba(0,0,0,.4)}
-label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}h3{margin:16px 0 6px}
-#login{max-width:360px;margin:15vh auto}
-</style>
+<script>document.documentElement.dataset.theme=localStorage.getItem("adm-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")</script>
+<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="admin-manager.css">
 </head>
 <body>
 <div id="app"></div>
-<dialog id="dlg"></dialog>
-<script>
-const $=s=>document.querySelector(s), app=$("#app"), dlg=$("#dlg");
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const when=t=>t?new Date(t).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}):"—";
-const where=r=>[r.city,r.country].filter(Boolean).join(", ");
-let tok=sessionStorage.getItem("adm")||"", tab="users", q="";
-async function api(body){
-  const r=await fetch("/api/admin",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+tok},body:JSON.stringify(body)});
-  const j=await r.json().catch(()=>({}));
-  if(r.status==401&&body.action!="login"&&body.action!="changepw"){tok="";sessionStorage.removeItem("adm");draw()}
-  if(!r.ok) throw Object.assign(new Error(j.error||r.status),{code:j.error});
-  return j;
-}
-const MSG={wrong:"Wrong password.",locked:"Too many attempts. Try again in 15 minutes.",taken:"That email already exists.",input:"Check the fields (password 6+ chars, valid email, name up to 30).",nouser:"User not found.",auth:"Session expired."};
-const say=e=>MSG[e.code]||e.message;
-
-function draw(){
-  if(!tok){
-    app.innerHTML=`<form id="login" class="card"><h2>Admin sign in</h2><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" autofocus><p class="err" id="e"></p><button class="b">Sign in</button></form>`;
-    $("#login").onsubmit=async e=>{e.preventDefault();try{tok=(await api({action:"login",password:$("#pw").value})).token;sessionStorage.setItem("adm",tok);draw()}catch(x){$("#e").textContent=say(x)}};
-    return;
-  }
-  app.innerHTML=`<header><b>Likhit NP · Admin</b><button data-t="users">Users</button><button data-t="logins">Login log</button><button data-t="me">Admin password</button><button id="out">Sign out</button></header><main id="m"></main>`;
-  app.querySelectorAll("[data-t]").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.t==tab);b.onclick=()=>{tab=b.dataset.t;draw()}});
-  $("#out").onclick=()=>{tok="";sessionStorage.removeItem("adm");draw()};
-  ({users:usersView,logins:loginsView,me:meView})[tab]();
-}
-const guard=f=>async(...a)=>{try{await f(...a)}catch(e){alert(say(e))}};
-
-const usersView=guard(async()=>{
-  const [s,{users}]=await Promise.all([api({action:"stats"}),api({action:"users",q})]);
-  $("#m").innerHTML=`<div class="stats"><div class="card"><b>${s.users}</b><span>Users</span></div><div class="card"><b>${s.logins24}</b><span>Logins, 24h</span></div><div class="card"><b>${s.failed24}</b><span>Failed logins, 24h</span></div><div class="card"><b>${s.disabled}</b><span>Disabled</span></div></div>
-  <div class="card"><div class="row"><input id="q" placeholder="Search name or email" value="${esc(q)}"><button class="b" id="go">Search</button><button class="b plain" id="new">+ New user</button></div>
-  <div class="wrap"><table><tr><th>Name</th><th>Email</th><th>Joined</th><th>Last login</th><th>Last IP</th><th>Location</th><th>Qs</th><th>Exams</th><th></th></tr>
-  ${users.map(u=>`<tr class="u" data-e="${esc(u.email)}"><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${when(u.created)}</td><td>${when(u.last_login)}</td><td>${esc(u.last_ip||"—")}</td><td>${esc(where({city:u.last_city,country:u.last_country})||"—")}</td><td>${u.questions}</td><td>${u.exams}</td><td>${u.disabled?'<span class="tag">disabled</span>':""}</td></tr>`).join("")||'<tr><td colspan="9" class="muted">No users.</td></tr>'}</table></div></div>`;
-  const search=()=>{q=$("#q").value.trim();usersView()};
-  $("#go").onclick=search;$("#q").onkeydown=e=>e.key=="Enter"&&search();
-  $("#new").onclick=newUser;
-  document.querySelectorAll("tr.u").forEach(r=>r.onclick=()=>openUser(r.dataset.e));
-});
-
-const logTable=l=>`<div class="wrap"><table><tr><th>Time</th><th>Email</th><th>Event</th><th>IP</th><th>Location</th><th>Device</th></tr>${l.map(r=>`<tr><td>${when(r.t)}</td><td>${esc(r.email)}</td><td class="${r.ok?"ok":"bad"}">${esc(r.kind)}${r.ok?"":" ✗"}</td><td>${esc(r.ip)}</td><td>${esc(where(r))||"—"}</td><td title="${esc(r.ua)}">${esc((r.ua||"").slice(0,40))}</td></tr>`).join("")||'<tr><td colspan="6" class="muted">Nothing yet.</td></tr>'}</table></div>`;
-let failedOnly=false;
-const loginsView=guard(async()=>{
-  const {logins}=await api({action:"logins",failed:failedOnly});
-  $("#m").innerHTML=`<div class="card"><div class="row"><button class="b plain" id="f">${failedOnly?"Show all":"Show failed only"}</button><span class="muted">Latest 200. IPs are recorded from the day this panel was set up.</span></div>${logTable(logins)}</div>`;
-  $("#f").onclick=()=>{failedOnly=!failedOnly;loginsView()};
-});
-
-const openUser=guard(async email=>{
-  const d=await api({action:"user",email}), u=d.user;
-  dlg.innerHTML=`<h2>${esc(u.name)} ${d.disabled?'<span class="tag">disabled</span>':""}</h2><p class="muted">Joined ${when(u.created)} · ${d.progress?`${d.progress.questions} questions answered, ${d.progress.exams.length} exams`:"no saved progress"}</p>
-  <h3>Profile</h3><label>Name</label><input id="nm" maxlength="30" value="${esc(u.name)}"><label>Email</label><input id="em" value="${esc(u.email)}">
-  <div class="row" style="margin-top:10px"><button class="b" id="save">Save profile</button></div>
-  <h3>Password</h3><p class="muted">Stored only as a one-way hash, so it can't be shown. Set a new one for the user:</p>
-  <div class="row"><input id="pw" type="text" placeholder="New password (6+ characters)" autocomplete="off"><button class="b" id="setpw">Set password</button></div>
-  <h3>Account</h3><div class="row"><button class="b plain" id="dis">${d.disabled?"Enable account":"Disable account"}</button><button class="b plain" id="clr">Clear progress</button><button class="b red" id="del">Delete user</button></div>
-  ${d.progress&&d.progress.exams.length?`<h3>Exams</h3><div class="wrap"><table>${d.progress.exams.slice().reverse().map(e=>`<tr><td>${when(e.t)}</td><td>${e.r} / ${e.n}</td></tr>`).join("")}</table></div>`:""}
-  <h3>Recent logins</h3>${logTable(d.logins)}<p class="err" id="de"></p><div class="row"><button class="b plain" id="close">Close</button></div>`;
-  dlg.showModal();
-  const act=(id,fn)=>$(id).onclick=async()=>{try{await fn();}catch(e){$("#de").textContent=say(e)}};
-  const done=()=>{dlg.close();draw()};
-  $("#close").onclick=()=>dlg.close();
-  act("#save",async()=>{await api({action:"update",email,name:$("#nm").value,newEmail:$("#em").value});done()});
-  act("#setpw",async()=>{await api({action:"setpassword",email,password:$("#pw").value});$("#pw").value="";$("#de").textContent="Password updated.";$("#de").className="err ok"});
-  act("#dis",async()=>{await api({action:"disable",email,disabled:!d.disabled});done()});
-  act("#clr",async()=>{if(confirm("Clear all saved progress for this user?")){await api({action:"clearprogress",email});done()}});
-  act("#del",async()=>{if(confirm(`Delete ${email} permanently?`)){await api({action:"delete",email});done()}});
-});
-
-function newUser(){
-  dlg.innerHTML=`<h2>New user</h2><label>Name</label><input id="nm" maxlength="30"><label>Email</label><input id="em" type="email"><label>Password</label><input id="pw" type="text" autocomplete="off" placeholder="6+ characters"><p class="err" id="de"></p><div class="row"><button class="b" id="mk">Create</button><button class="b plain" id="close">Cancel</button></div>`;
-  dlg.showModal();$("#close").onclick=()=>dlg.close();
-  $("#mk").onclick=async()=>{try{await api({action:"create",name:$("#nm").value,email:$("#em").value,password:$("#pw").value});dlg.close();draw()}catch(e){$("#de").textContent=say(e)}};
-}
-
-function meView(){
-  $("#m").innerHTML=`<form class="card" id="cp" style="max-width:420px"><h3 style="margin-top:0">Change admin password</h3><label>Current password</label><input id="o" type="password" autocomplete="current-password"><label>New password (10+ characters)</label><input id="n" type="password" autocomplete="new-password"><p class="err" id="e"></p><button class="b">Change</button></form>`;
-  $("#cp").onsubmit=async e=>{e.preventDefault();try{await api({action:"changepw",old:$("#o").value,password:$("#n").value});$("#e").className="err ok";$("#e").textContent="Changed."}catch(x){$("#e").className="err";$("#e").textContent=say(x)}};
-}
-draw();
-</script>
+<dialog id="panel" class="panel" tabindex="-1" autofocus></dialog>
+<dialog id="modal" class="modal"></dialog>
+<dialog id="pm" class="wide"></dialog>
+<div id="toasts" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="admin-manager.js"></script>
+<script src="admin.js"></script>
 </body>
 </html>

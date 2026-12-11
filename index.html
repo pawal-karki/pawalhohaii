@@ -592,7 +592,7 @@ $("#lform").addEventListener("submit",async e=>{
       body:JSON.stringify(m=="forgot"?{email:em}:m=="reset"?{token:resetToken,password}:{email:em,password,name,mode:m})}), j=await r.json().catch(()=>({}));
     if(r.ok&&m=="forgot"){authMsg=t("sent");drawLogin(true);return}
     if(r.ok){$("#login").close();applySession(j,guest);resetToken="";if(m=="reset")go("profile");return}
-    authErr=t(m=="reset"&&j.error=="expired"?"e_expired":r.status==503?"e_mail":j.error=="email"?"e_email":j.error=="password"?"e_pass":j.error=="name"?"e_name":ERR[r.status]||"e_gen");
+    authErr=t(m=="reset"&&j.error=="expired"?"e_expired":r.status==503||r.status==502?"e_mail":j.error=="email"?"e_email":j.error=="password"?"e_pass":j.error=="name"?"e_name":ERR[r.status]||"e_gen");
   }catch{authErr=t("e_net")}
   drawLogin(true);
 });

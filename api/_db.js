@@ -49,7 +49,7 @@ export async function sendMail({ to, subject, html, text }) {
     headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'content-type': 'application/json' },
     body: JSON.stringify({ from: process.env.MAIL_FROM || 'Likhit NP <onboarding@resend.dev>', to, subject, html, text }),
   });
-  if (!r.ok) throw new Error(`mail ${r.status}`);
+  if (!r.ok) throw new Error(`mail ${r.status} ${(await r.text().catch(() => '')).slice(0, 300)}`);
 }
 
 export const isDisabled = async (db, email) => !!(await db.execute({ sql: 'SELECT 1 FROM account_flags WHERE email = ? AND disabled = 1', args: [email] })).rows.length;
@@ -62,4 +62,11 @@ export async function logLogin(db, req, email, kind, ok) {
     sql: 'INSERT INTO logins (email, kind, ok, ip, country, city, ua, t) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
     args: [email, kind, ok ? 1 : 0, clientIp(req), h('x-vercel-ip-country'), h('x-vercel-ip-city'), String(req.headers['user-agent'] || '').slice(0, 200), Date.now()],
   }).catch(() => {}); // logging must never break a login
+}
+
+// An open session (the app loading with a saved login) counts as activity too: record its IP at most once per 30 minutes per address.
+export async function logSession(db, req, email) {
+  const ip = clientIp(req);
+  const { rows } = await db.execute({ sql: 'SELECT 1 FROM logins WHERE email = ? AND ip = ? AND ok = 1 AND t > ?', args: [email, ip, Date.now() - 30 * 6e4] });
+  if (!rows.length) await logLogin(db, req, email, 'session', true);
 }

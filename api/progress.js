@@ -1,5 +1,5 @@
 // GET -> the signed-in user's saved progress; PUT {data} -> replace it. Requires "Authorization: Bearer <token>".
-import { getDb, readToken, isDisabled } from './_db.js';
+import { getDb, readToken, isDisabled, logSession } from './_db.js';
 
 const MAX = 256 * 1024;
 export default async function handler(req, res) {
@@ -8,6 +8,7 @@ export default async function handler(req, res) {
   const db = await getDb();
   if (await isDisabled(db, email)) return res.status(403).json({ error: 'disabled' });
   if (req.method === 'GET') {
+    await logSession(db, req, email);
     const { rows: [p] } = await db.execute({ sql: 'SELECT data FROM account_progress WHERE email = ?', args: [email] });
     return res.json({ data: p ? JSON.parse(p.data) : null });
   }

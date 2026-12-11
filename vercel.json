@@ -13,9 +13,7 @@
       ],
       "destination": "https://exam.pawal.com.np/$1",
       "permanent": false
-    }
-  ],
-  "rewrites": [
+    },
     {
       "source": "/",
       "has": [
@@ -24,7 +22,9 @@
           "value": "superadmin.pawal.com.np"
         }
       ],
-      "destination": "/admin.html"
+      "destination": "/admin",
+      "permanent": false
     }
-  ]
+  ],
+  "cleanUrls": true
 }
